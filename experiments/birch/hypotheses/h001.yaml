@@ -1,0 +1,52 @@
+id: h001
+experiment: birch
+title: "BIRCH на causal market_structure_features"
+
+idea: >
+  Проверить иерархическое BIRCH-назначение на causal market-structure
+  представлении: train-only StandardScaler строит CF-tree с консервативным
+  threshold 0.5 в стандартизированном пространстве, затем объединяет
+  subclusters в фиксированные четыре режима.
+
+expectation: >
+  CF-tree может дать более сбалансированные и устойчивые четыре режима, чем
+  прежние centroid и GMM подходы, сохранив forward separation и ограничивая
+  train/validation occupancy drift.
+
+success_criteria:
+  - "Validation содержит четыре режима, min occupancy >= 5% и normalized entropy > 0.52481."
+  - "Validation switch rate и short-run observation share не выше baseline/h004: 0.07514 и 0.07886."
+  - "Validation forward-return и forward-volatility effect size на горизонте 96 не ниже 80% baseline/h004: return >= 0.00414, volatility >= 0.13214."
+  - "Train/validation occupancy total variation не выше baseline/h004: 0.14965."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - market_structure_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: standard_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    direction_feature: intrabar_return
+    volatility_feature: relative_range
+    n_clusters: 4
+    threshold: 0.5
+    branching_factor: 50
+
+seed: 42

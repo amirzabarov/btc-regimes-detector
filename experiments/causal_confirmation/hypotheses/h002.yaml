@@ -1,0 +1,57 @@
+id: h002
+experiment: causal_confirmation
+title: "Трёхсвечное причинное подтверждение смены режима"
+
+parent: causal_confirmation/h001
+
+idea: >
+  Проверить robustness двухсвечного causal confirmation из h001 одним заранее
+  заданным temporal-возмущением: публиковать новый raw-режим только после трёх
+  последовательных свечей с одним новым raw-назначением. Raw-правила, признаки,
+  split, preprocessing, train-only квантильные пороги и seed остаются неизменными.
+
+expectation: >
+  Более длинное причинное подтверждение может дополнительно уменьшить
+  фрагментацию, но проверка предназначена для оценки устойчивости h001, а не
+  подбора длины по validation. Четыре сбалансированных режима и forward
+  separation должны сохраниться; сравнение выполняется с h001 и baseline/h003.
+
+success_criteria:
+  - "Prefix-invariance test подтверждает, что prediction в момент t не меняется при добавлении будущих наблюдений."
+  - "На validation присутствуют четыре режима, каждый с occupancy не менее 5%."
+  - "Validation switch rate и short-run observation share сопоставляются с h001 без выбора новой длины confirmation по результатам."
+  - "Validation forward-return и forward-volatility effect size на горизонте 96 не ниже 80% baseline/h003."
+  - "Train/validation occupancy total variation сопоставляется с h001 и cap 0.150."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - basic_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: none
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    volatility_feature: volatility_96
+    direction_feature: return_96
+    high_volatility_quantile: 0.75
+    bearish_quantile: 0.33
+    bullish_quantile: 0.67
+    confirmation_bars: 3
+
+seed: 42

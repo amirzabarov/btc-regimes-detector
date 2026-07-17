@@ -1,0 +1,131 @@
+paths:
+  data: "Data"
+  raw: "Data/Raw"
+  cleaned: "Data/cleaned"
+  features: "Data/features"
+  datasets: "Data/datasets"
+  experiments: "Data/experiments"
+  notebooks: "."
+
+data:
+  source_raw_15m: "Data/Raw/btc_15m_data_2018_to_2025.csv"
+  cleaned_15m: "Data/cleaned/btc_cleaned_15m.parquet"
+  raw_cleaning_report_15m: "Data/cleaned/raw_cleaning_15m.json"
+  dataset_15m: "Data/datasets/dataset_15m.parquet"
+
+cleaning:
+  duplicate_max_continuity_ratio: 1.10
+  duplicate_min_anomaly_ratio: 1.50
+
+columns:
+  raw:
+    open_time: "Open time"
+    open: "Open"
+    high: "High"
+    low: "Low"
+    close: "Close"
+    volume: "Volume"
+    close_time: "Close time"
+    quote_asset_volume: "Quote asset volume"
+    number_of_trades: "Number of trades"
+    taker_buy_base_asset_volume: "Taker buy base asset volume"
+    taker_buy_quote_asset_volume: "Taker buy quote asset volume"
+    ignore: "Ignore"
+  features:
+    return_1: "return_1"
+    return_16: "return_16"
+    return_96: "return_96"
+    volatility_16: "volatility_16"
+    volatility_96: "volatility_96"
+    range: "range"
+    ma_distance_32: "ma_distance_32"
+    ma_distance_96: "ma_distance_96"
+    volume_zscore_96: "volume_zscore_96"
+    drawdown_96: "drawdown_96"
+    momentum_4: "momentum_4"
+    momentum_32: "momentum_32"
+    momentum_192: "momentum_192"
+    volatility_32: "volatility_32"
+    volatility_192: "volatility_192"
+    ma_distance_48: "ma_distance_48"
+    ma_distance_192: "ma_distance_192"
+    drawdown_192: "drawdown_192"
+    intrabar_return: "intrabar_return"
+    relative_range: "relative_range"
+    upper_wick: "upper_wick"
+    lower_wick: "lower_wick"
+    volume_zscore_192: "volume_zscore_192"
+    trades_zscore_192: "trades_zscore_192"
+    taker_buy_volume_zscore_192: "taker_buy_volume_zscore_192"
+    quote_volume_zscore_192: "quote_volume_zscore_192"
+    taker_buy_ratio: "taker_buy_ratio"
+    signed_volume_imbalance: "signed_volume_imbalance"
+    signed_notional_imbalance: "signed_notional_imbalance"
+    trades_per_volume_zscore_192: "trades_per_volume_zscore_192"
+    average_trade_notional_zscore_192: "average_trade_notional_zscore_192"
+    volatility_ratio_16_96: "volatility_ratio_16_96"
+    volatility_acceleration_16_96: "volatility_acceleration_16_96"
+    signed_flow_imbalance_change_16_96: "signed_flow_imbalance_change_16_96"
+    volume_activity_ratio_16_96: "volume_activity_ratio_16_96"
+    trade_count_activity_ratio_16_96: "trade_count_activity_ratio_16_96"
+    downside_semivolatility_384: "downside_semivolatility_384"
+
+feature_groups:
+  basic_features:
+    - return_1
+    - return_16
+    - return_96
+    - volatility_16
+    - volatility_96
+    - range
+    - ma_distance_32
+    - ma_distance_96
+    - volume_zscore_96
+    - drawdown_96
+  trend_features:
+    - momentum_4
+    - momentum_32
+    - momentum_192
+    - volatility_32
+    - volatility_192
+    - ma_distance_48
+    - ma_distance_192
+    - drawdown_192
+  market_structure_features:
+    - intrabar_return
+    - relative_range
+    - upper_wick
+    - lower_wick
+    - volume_zscore_192
+    - trades_zscore_192
+    - taker_buy_volume_zscore_192
+    - quote_volume_zscore_192
+  flow_features:
+    - taker_buy_ratio
+    - signed_volume_imbalance
+    - signed_notional_imbalance
+    - trades_per_volume_zscore_192
+    - average_trade_notional_zscore_192
+  regime_dynamics_features:
+    - volatility_ratio_16_96
+    - volatility_acceleration_16_96
+    - signed_flow_imbalance_change_16_96
+    - volume_activity_ratio_16_96
+    - trade_count_activity_ratio_16_96
+    - downside_semivolatility_384
+
+experiments:
+  validation:
+    version: 4
+    forward_horizons:
+      - 1
+      - 16
+      - 96
+    temporal_blocks: 4
+    short_run_threshold: 4
+    walk_forward:
+      enabled: true
+      n_splits: 3
+      validation_rows: 35040
+      gap_rows: 96
+      min_train_rows: 100000

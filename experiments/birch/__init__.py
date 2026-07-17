@@ -1,0 +1,1 @@
+"""BIRCH regime-assignment experiment."""

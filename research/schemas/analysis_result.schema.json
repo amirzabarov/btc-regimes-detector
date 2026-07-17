@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Compact orchestration analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "recommendation", "rationale", "next_axis", "needs_worker", "test_metrics_read"],
+  "properties": {
+    "status": {"type": "string", "enum": ["completed", "blocked"]},
+    "recommendation": {"type": "string", "minLength": 1, "maxLength": 500},
+    "rationale": {"type": "array", "maxItems": 3, "items": {"type": "string", "maxLength": 300}},
+    "next_axis": {"type": ["string", "null"], "maxLength": 80},
+    "needs_worker": {"type": "boolean"},
+    "test_metrics_read": {"type": "boolean", "const": false}
+  }
+}

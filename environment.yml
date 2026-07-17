@@ -1,0 +1,25 @@
+name: btc-regimes-detector
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pandas
+  - numpy
+  - scikit-learn
+  - joblib
+  - scipy
+  - matplotlib
+  - seaborn
+  - jupyter
+  - ipykernel
+  - pip:
+      - dvc
+      - plotly
+      - pyarrow
+      - umap-learn
+      - hdbscan
+      - hmmlearn
+      - pyyaml
+      - flask

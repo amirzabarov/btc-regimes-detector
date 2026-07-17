@@ -1,0 +1,209 @@
+schema: '2.0'
+stages:
+  basic_features:
+    cmd: conda run -n btc-regimes-detector python src/features/basic_features.py
+      --input Data/cleaned/btc_cleaned_15m.parquet --output 
+      Data/features/basic_features_15m.parquet
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: src/features/basic_features.py
+      hash: md5
+      md5: 53f1e0920816fd810407f1519ad68e9c
+      size: 3457
+    outs:
+    - path: Data/features/basic_features_15m.parquet
+      hash: md5
+      md5: 36cd5930f81a67cba3c96507a68a67c4
+      size: 27798645
+  merge_dataset:
+    cmd: conda run -n btc-regimes-detector python src/datasets/merge.py --inputs
+      Data/cleaned/btc_cleaned_15m.parquet 
+      Data/features/basic_features_15m.parquet 
+      Data/features/trend_features_15m.parquet 
+      Data/features/market_structure_features_15m.parquet 
+      Data/features/flow_features_15m.parquet 
+      Data/features/regime_dynamics_features_15m.parquet --output 
+      Data/datasets/dataset_15m.parquet
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: Data/datasets/.indices_valid_15m
+      hash: md5
+      md5: 24faa4ff9c940cdc28d61bfd7c3249af
+      size: 6
+    - path: Data/features/basic_features_15m.parquet
+      hash: md5
+      md5: 36cd5930f81a67cba3c96507a68a67c4
+      size: 27798645
+    - path: Data/features/flow_features_15m.parquet
+      hash: md5
+      md5: eff8867173fe1a354655ec499bf9ead8
+      size: 14650554
+    - path: Data/features/market_structure_features_15m.parquet
+      hash: md5
+      md5: 9689c966c59a34792460934c2b77418f
+      size: 22455734
+    - path: Data/features/regime_dynamics_features_15m.parquet
+      hash: md5
+      md5: 24cd231de882ba901d4add5c4adf0673
+      size: 16982096
+    - path: Data/features/trend_features_15m.parquet
+      hash: md5
+      md5: 2fd89d13efdb6a3a8579511ac9e58731
+      size: 22532451
+    - path: src/datasets/merge.py
+      hash: md5
+      md5: 9e24455b9c1e415f4c517c2537e43125
+      size: 2277
+    outs:
+    - path: Data/datasets/dataset_15m.parquet
+      hash: md5
+      md5: 9578457dcf855dd8b7c4e6a81cc625b7
+      size: 119427915
+  validate_feature_indices:
+    cmd: conda run -n btc-regimes-detector python 
+      src/datasets/validate_indices.py --raw 
+      Data/cleaned/btc_cleaned_15m.parquet --features 
+      Data/features/basic_features_15m.parquet 
+      Data/features/trend_features_15m.parquet 
+      Data/features/market_structure_features_15m.parquet 
+      Data/features/flow_features_15m.parquet 
+      Data/features/regime_dynamics_features_15m.parquet --output 
+      Data/datasets/.indices_valid_15m
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: Data/features/basic_features_15m.parquet
+      hash: md5
+      md5: 36cd5930f81a67cba3c96507a68a67c4
+      size: 27798645
+    - path: Data/features/flow_features_15m.parquet
+      hash: md5
+      md5: eff8867173fe1a354655ec499bf9ead8
+      size: 14650554
+    - path: Data/features/market_structure_features_15m.parquet
+      hash: md5
+      md5: 9689c966c59a34792460934c2b77418f
+      size: 22455734
+    - path: Data/features/regime_dynamics_features_15m.parquet
+      hash: md5
+      md5: 24cd231de882ba901d4add5c4adf0673
+      size: 16982096
+    - path: Data/features/trend_features_15m.parquet
+      hash: md5
+      md5: 2fd89d13efdb6a3a8579511ac9e58731
+      size: 22532451
+    - path: src/datasets/validate_indices.py
+      hash: md5
+      md5: 9b717caf1a7f532ccf836c57a4984f65
+      size: 2167
+    outs:
+    - path: Data/datasets/.indices_valid_15m
+      hash: md5
+      md5: 24faa4ff9c940cdc28d61bfd7c3249af
+      size: 6
+  clean_raw:
+    cmd: conda run -n btc-regimes-detector python src/datasets/clean_raw.py 
+      --input Data/Raw/btc_15m_data_2018_to_2025.csv --output 
+      Data/cleaned/btc_cleaned_15m.parquet --report 
+      Data/cleaned/raw_cleaning_15m.json --drop-columns Ignore 
+      --max-continuity-ratio 1.1 --min-anomaly-ratio 1.5
+    deps:
+    - path: Data/Raw/btc_15m_data_2018_to_2025.csv
+      hash: md5
+      md5: 8d4e107cb41d771b81cc7111781fa3c4
+      size: 44860708
+    - path: src/datasets/clean_raw.py
+      hash: md5
+      md5: eed520665f065315d75316d10f8e58b3
+      size: 7474
+    outs:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: Data/cleaned/raw_cleaning_15m.json
+      hash: md5
+      md5: e25198cb46396b41e3fbf85890831c44
+      size: 787
+  trend_features:
+    cmd: conda run -n btc-regimes-detector python src/features/trend_features.py
+      --input Data/cleaned/btc_cleaned_15m.parquet --output 
+      Data/features/trend_features_15m.parquet
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: src/features/trend_features.py
+      hash: md5
+      md5: 3ba5bf9bc407ee2c1e67bad4ebb8b051
+      size: 2623
+    outs:
+    - path: Data/features/trend_features_15m.parquet
+      hash: md5
+      md5: 2fd89d13efdb6a3a8579511ac9e58731
+      size: 22532451
+  market_structure_features:
+    cmd: conda run -n btc-regimes-detector python 
+      src/features/market_structure_features.py --input 
+      Data/cleaned/btc_cleaned_15m.parquet --output 
+      Data/features/market_structure_features_15m.parquet
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: src/features/market_structure_features.py
+      hash: md5
+      md5: 950da2b0e33b3c0a03f271928bf107fa
+      size: 3722
+    outs:
+    - path: Data/features/market_structure_features_15m.parquet
+      hash: md5
+      md5: 9689c966c59a34792460934c2b77418f
+      size: 22455734
+  flow_features:
+    cmd: conda run -n btc-regimes-detector python src/features/flow_features.py 
+      --input Data/cleaned/btc_cleaned_15m.parquet --output 
+      Data/features/flow_features_15m.parquet
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: src/features/flow_features.py
+      hash: md5
+      md5: 0b294b56746ed599a05614ed57aa61c2
+      size: 3182
+    outs:
+    - path: Data/features/flow_features_15m.parquet
+      hash: md5
+      md5: eff8867173fe1a354655ec499bf9ead8
+      size: 14650554
+  regime_dynamics_features:
+    cmd: conda run -n btc-regimes-detector python 
+      src/features/regime_dynamics_features.py --input 
+      Data/cleaned/btc_cleaned_15m.parquet --output 
+      Data/features/regime_dynamics_features_15m.parquet
+    deps:
+    - path: Data/cleaned/btc_cleaned_15m.parquet
+      hash: md5
+      md5: 88e5da7d144860fd605da25f490b9b45
+      size: 22297162
+    - path: src/features/regime_dynamics_features.py
+      hash: md5
+      md5: 06521d66123f3760acba33774f3fa226
+      size: 3391
+    outs:
+    - path: Data/features/regime_dynamics_features_15m.parquet
+      hash: md5
+      md5: 24cd231de882ba901d4add5c4adf0673
+      size: 16982096

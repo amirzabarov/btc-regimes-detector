@@ -1,0 +1,31 @@
+session_goal: >
+  Сравнить практическую полезность трёх существующих каузальных карт режимов
+  на одном fixed validation-only Donchian сигнале без обращения к test.
+
+intent: audit
+axis: validation
+question: >
+  Extend the standalone evaluator only as necessary for declared custom gates,
+  but keep its validation-only default. Run exactly the fixed Donchian(96)
+  long/cash baseline and gated variants on validation maps of: baseline/h008
+  with bullish label {1}; causal_hmm_confirmation/h001 with positive-trend
+  labels {0,2} according to its train state means; and existing
+  state_scorecard/h002 with bullish labels {1,3}. Use zero transaction costs
+  and next-candle positions. Save a compact cross-map report and charts. Do not
+  access any test file, run any other strategy, optimize gates, or alter maps.
+rationale: >
+  The final test holdout has been consumed and does not replicate the selected
+  scorecard result. A controlled validation-only map comparison can still say
+  whether the observed strategy effect is specific to scorecard semantics or
+  common across causal maps, without spending further test information.
+success_evidence:
+  - Every map has baseline and declared-gate Donchian output with shifted
+    positions and zero-cost equity series.
+  - Cross-map report makes clear that this is validation evidence, not a new
+    selection or a substitute for the consumed test holdout.
+constraints:
+  - Do not modify regimes, DVC pipeline, hypotheses or dependencies.
+  - Do not access test artifacts, optimize gates, or make a new selection.
+
+allow_repeat: false
+repeat_reason: null

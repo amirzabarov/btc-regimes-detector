@@ -1,0 +1,43 @@
+objective: >
+  Найти простой, воспроизводимый и устойчивый out-of-sample способ выделения
+  рыночных режимов на 15-минутных BTC-данных.
+
+priorities:
+  - out_of_sample_stability
+  - regime_persistence
+  - interpretable_market_differences
+  - reproducibility
+
+baseline:
+  experiment: baseline
+  hypothesis: h001
+
+research_policy:
+  max_new_hypotheses_per_cycle: 1
+  allow_new_experiments: true
+  allow_new_dependencies: false
+  allow_feature_pipeline_changes: true
+  allow_test_based_selection: false
+  require_method_justification: true
+  prefer_information_gain: true
+  follow_roadmap_while_guided: true
+
+mode_policy:
+  initial_mode: guided
+  transition_review_required: true
+  open_mode_after_guided_coverage: true
+  allow_return_to_guided: true
+
+resource_budget:
+  max_fit_minutes: 30
+  max_total_minutes: 60
+
+test_policy:
+  generate_test_regimes: true
+  use_test_for_hypothesis_selection: false
+
+stop_conditions:
+  - no_meaningful_open_question
+  - repeated_failed_direction
+  - required_change_outside_allowed_scope
+  - resource_budget_exceeded

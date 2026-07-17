@@ -1,0 +1,53 @@
+id: h002
+experiment: state_scorecard
+title: "Three-candle causal confirmation for named scorecard states"
+
+parent: state_scorecard/h001
+
+idea: >
+  Preserve the scorecard's train-only robust calibration, features, named labels,
+  hysteresis, split, and thresholds. Publish a change in its causal hysteresis
+  state only after the candidate state persists for exactly three candles; retain
+  the unconfirmed direct scorecard assignment as raw_regime.
+
+expectation: >
+  Fixed prefix-only confirmation should reduce short scorecard episodes without
+  changing the economic axes or tuning any threshold after validation.
+
+success_criteria:
+  - "Learned state records confirmation_bars=3, the causal input state, and reset-at-each-split policy."
+  - "Raw and published predictions are prefix-invariant; train, validation, and all pre-test walk-forward artifacts satisfy the shared contract."
+  - "Validation comparison with h001 and baseline/h008 reports balance, persistence, forward effect sizes, and train/validation drift."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups: [trend_features, market_structure_features]
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_nonfinite
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: robust_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    trend_feature: momentum_192
+    range_feature: relative_range
+    trend_entry_z: 0.50
+    trend_exit_z: 0.25
+    turbulent_entry_z: 0.50
+    turbulent_exit_z: 0.25
+    confirmation_bars: 3
+
+seed: 42

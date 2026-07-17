@@ -1,0 +1,60 @@
+id: h001
+experiment: kmeans
+title: "Совместное centroid-разбиение доходности и волатильности"
+
+parent: baseline/h001
+
+idea: >
+  Проверить альтернативный принцип назначения режимов: вместо независимых
+  ручных квантильных порогов обучить на train четыре совместных centroid-региона
+  в том же причинном пространстве return_96 и volatility_96. Число режимов и
+  входные рыночные сигналы сохраняются, поэтому сравнение изолирует механизм
+  назначения настолько, насколько это возможно для distance-based метода.
+
+expectation: >
+  Совместное data-driven разбиение выявит взаимодействие направления и
+  волатильности, которого нет в иерархических ручных правилах, и даст хотя бы
+  один более сильный validation effect size без ухудшения occupancy drift и
+  фрагментации относительно baseline/h001.
+
+success_criteria:
+  - "На validation присутствуют четыре режима, каждый с occupancy не менее 5%."
+  - "Validation switch rate не выше 0.0753 и доля наблюдений в коротких эпизодах не выше 0.0792."
+  - "Хотя бы один effect size на горизонте 96 превышает parent не менее чем на 10%: return >= 0.00573 или volatility >= 0.18158."
+  - "Второй effect size на горизонте 96 сохраняет не менее 80% parent: return >= 0.00417 и volatility >= 0.13206."
+  - "Train/validation occupancy total variation не выше 0.1501."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups: []
+  include:
+    - return_96
+    - volatility_96
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: standard_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    direction_feature: return_96
+    volatility_feature: volatility_96
+    n_clusters: 4
+    n_init: 20
+    max_iter: 300
+    tol: 0.0001
+    algorithm: lloyd
+
+seed: 42

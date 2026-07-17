@@ -1,0 +1,55 @@
+id: h001
+experiment: hmm
+title: "Four-state diagonal Gaussian HMM on causal trend and flow features"
+
+parent: baseline/h008
+
+idea: >
+  Test whether explicit train-fitted state transitions on the union of causal
+  trend_features and flow_features reduce static-assignment collapse and improve
+  persistence under protocol v4.
+
+expectation: >
+  A diagonal Gaussian HMM with robust train-only scaling may preserve four
+  occupied validation regimes while representing persistent state dynamics.
+
+success_criteria:
+  - "Validation has four regimes, min occupancy >= 5%, and normalized entropy >= 0.80."
+  - "Validation switch rate and short-run observation share do not exceed baseline/h008: 0.07514 and 0.07887."
+  - "Forward-return and forward-volatility effect sizes at horizon 96 are at least 80% of baseline/h008: 0.00414 and 0.13214."
+  - "Train/validation occupancy total variation does not exceed baseline/h008: 0.14965."
+  - "All three pre-test walk-forward validation folds report the common validation metrics."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - trend_features
+    - flow_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_nonfinite
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: robust_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    direction_feature: momentum_192
+    volatility_feature: volatility_192
+    n_components: 4
+    n_iter: 200
+    tol: 0.001
+    covariance_type: diag
+
+seed: 42

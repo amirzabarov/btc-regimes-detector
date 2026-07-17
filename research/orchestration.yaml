@@ -1,0 +1,58 @@
+version: 1
+
+cli:
+  executable: codex
+  sandbox: workspace-write
+  approval_policy: never
+  # Durable sessions let `recover` resume a worker whose CLI process ends while
+  # one of its long local experiment commands is still completing.
+  ephemeral_workers: false
+  timeout_minutes: 60
+  analysis_timeout_minutes: 10
+  output_schema: research/schemas/worker_result.schema.json
+  runtime_environment:
+    DVC_SITE_CACHE_DIR: "{tmp}/btc-regimes-dvc-site-cache"
+    DVC_NO_ANALYTICS: "1"
+
+models:
+  worker:
+    model: gpt-5.6-terra
+    reasoning_effort: medium
+  analyst:
+    model: gpt-5.6-luna
+    reasoning_effort: low
+
+session:
+  default_iterations: 2
+  max_iterations: 3
+  use_analyst_only_when_decision_is_ambiguous: true
+
+direction_policy:
+  allowed_intents:
+    - repair
+    - audit
+    - explore
+    - exploit
+    - robustness
+    - transition_review
+  allowed_axes:
+    - foundation
+    - data_quality
+    - representation
+    - features
+    - preprocessing
+    - assignment
+    - temporal
+    - validation
+    - robustness
+    - synthesis
+  max_consecutive_same_axis: 1
+  repeat_requires_reason: true
+
+stop_conditions:
+  - worker_cli_failure
+  - guard_violation
+  - unresolved_blocker_requiring_user
+  - no_state_or_log_progress
+  - resource_budget_exceeded
+  - research_stop_condition

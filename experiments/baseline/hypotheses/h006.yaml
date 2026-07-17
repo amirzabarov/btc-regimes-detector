@@ -1,0 +1,55 @@
+id: h006
+experiment: baseline
+title: "Immutable baseline control after flow feature schema expansion"
+
+parent: baseline/h004
+
+idea: >
+  Recreate the scientific configuration of baseline/h004 exactly after the
+  merged dataset gained causal flow_features. This immutable control continues
+  to select basic_features only, so the new artifact isolates the current
+  dataset fingerprint and the walk-forward validation protocol from any
+  flow-aware or stateful model change.
+
+expectation: >
+  The unchanged manual rules will preserve the established validation behavior
+  while recording a new current-dataset manifest fingerprint and pre-test
+  expanding-window refit summary.
+
+success_criteria:
+  - "Resolved features remain exactly the ten basic_features columns."
+  - "Manual-rule parameters, preprocessing, split, fit fraction, and seed match baseline/h004."
+  - "Train and validation regime maps satisfy the common artifact contract."
+  - "Walk-forward folds use only chronological train plus validation history before the test split."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - basic_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: none
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    volatility_feature: volatility_96
+    direction_feature: return_96
+    high_volatility_quantile: 0.75
+    bearish_quantile: 0.33
+    bullish_quantile: 0.67
+
+seed: 42

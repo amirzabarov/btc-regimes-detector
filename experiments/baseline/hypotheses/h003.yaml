@@ -1,0 +1,56 @@
+id: h003
+experiment: baseline
+title: "Аудит ручного baseline после очистки исходных свечей"
+
+parent: baseline/h001
+
+idea: >
+  Воспроизвести правила baseline/h001 без изменения feature selection,
+  split, preprocessing, квантильных порогов или seed на текущем очищенном
+  dataset. Единственный контролируемый фактор — новый dataset fingerprint
+  после удаления двух несовместимых дубликатов train и строки без timestamp.
+
+expectation: >
+  Очистка устранит экстремальное загрязнение train, но не изменит основной
+  validation-вывод baseline: сохранятся четыре занятых режима, близкие
+  fragmentation и occupancy drift, сильное разделение будущей волатильности
+  и значительно более слабое разделение будущей доходности.
+
+success_criteria:
+  - "Dataset SHA-256 отличается от baseline/h001, а model params, features, split, preprocessing и seed совпадают."
+  - "На validation присутствуют четыре режима, каждый с occupancy не менее 5%."
+  - "Validation switch rate и доля наблюдений в коротких эпизодах отличаются от baseline/h001 не более чем на 0.01 по абсолютной величине."
+  - "Validation forward-return и forward-volatility effect size на горизонте 96 сохраняют не менее 90% значений baseline/h001."
+  - "Train/validation occupancy total variation отличается от baseline/h001 не более чем на 0.01 по абсолютной величине."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - basic_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: none
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    volatility_feature: volatility_96
+    direction_feature: return_96
+    high_volatility_quantile: 0.75
+    bearish_quantile: 0.33
+    bullish_quantile: 0.67
+
+seed: 42

@@ -1,0 +1,58 @@
+id: h001
+experiment: causal_jump_model
+title: "Online causal jump model with fixed centroid-switching penalty"
+
+parent: hmm/h001
+
+idea: >
+  Fit four KMeans centroids only on the train split of hmm/h001's causal trend
+  and flow representation, then assign each candle online by its squared
+  centroid distances plus a fixed cost for leaving the preceding emitted state.
+  The penalty is declared before validation; this is greedy online assignment,
+  not Viterbi or another full-sequence optimization.
+
+expectation: >
+  A conservative fixed switching cost of 1.0 in RobustScaler feature space
+  (one unit of aggregate squared robust-scaled displacement) will reduce
+  flicker while retaining populated regimes and forward separation.
+
+success_criteria:
+  - "Assignment is prefix-invariant; learned state records train-only scaler, centroids, fixed penalty, and no dynamic programming."
+  - "Validation has four regimes, min occupancy >= 5%, and normalized entropy >= 0.80."
+  - "Validation switch rate and short-run observation share do not exceed hmm/h001: 0.02519 and 0.01019."
+  - "Forward-return and forward-volatility effect sizes at horizon 96 are at least 80% of hmm/h001: 0.00476 and 0.16307."
+  - "Train/validation occupancy total variation does not exceed hmm/h001: 0.11672."
+  - "All three pre-test walk-forward validation folds report common validation metrics."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups: [trend_features, flow_features]
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_nonfinite
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: robust_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    direction_feature: momentum_192
+    volatility_feature: volatility_192
+    n_components: 4
+    n_init: 20
+    max_iter: 300
+    tol: 0.0001
+    switching_penalty: 1.0
+
+seed: 42

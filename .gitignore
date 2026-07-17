@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*.csv
+.ipynb_checkpoints/
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+.conda/
+.dvc/cache/
+.dvc/tmp/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.vscode/
+
+# Local source data and immutable experiment/runtime outputs.
+Data/Raw/
+Data/experiments/
+Data/orchestration/
+
+# Rebuildable local presentation assets and plotting/JIT caches.
+demo/static/generated/
+demo/.mpl-cache/
+demo/.numba-cache/

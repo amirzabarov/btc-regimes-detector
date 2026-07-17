@@ -1,0 +1,54 @@
+id: h008
+experiment: baseline
+title: "Immutable baseline control under validation protocol v4"
+
+parent: baseline/h007
+
+idea: >
+  Recreate the scientific configuration of baseline/h007 exactly after the
+  validation protocol v4 repair makes the immutable manifest self-contained.
+  This control selects basic_features only and changes no scientific model
+  configuration.
+
+expectation: >
+  The unchanged manual rules will preserve established validation behavior
+  while the manifest records validation version 4 and embeds the complete
+  pre-test walk-forward summary also stored in validation.json.
+
+success_criteria:
+  - "Resolved features remain exactly the ten basic_features columns."
+  - "Manual-rule parameters, preprocessing, split, fit fraction, and seed match baseline/h007."
+  - "Manifest records validation_version 4 and a complete pre-test walk-forward summary matching validation.json."
+  - "Train and validation regime maps satisfy the common artifact contract."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - basic_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: none
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    volatility_feature: volatility_96
+    direction_feature: return_96
+    high_volatility_quantile: 0.75
+    bearish_quantile: 0.33
+    bullish_quantile: 0.67
+
+seed: 42

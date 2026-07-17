@@ -1,0 +1,378 @@
+cycle: 30
+
+mode: open
+phase: final_holdout_completed
+
+plan_progress:
+  foundation:
+    status: completed
+    evidence: >
+      Stage clean_raw удаляет индексы 17757/17759 с ложной ценовой
+      последовательностью около 108k и индекс 295916 без timestamp. После
+      расширения merged schema flow_features создан immutable baseline/h006:
+      он сохраняет ровно scientific configuration h004 и десять basic_features,
+      но фиксирует current dataset SHA-256 fa064d98... и complete pre-test
+      three-fold walk-forward refit summary.
+  representation_sensitivity:
+    status: completed
+    evidence: >
+      baseline/h002 против baseline/h001: замена return_96 на причинное
+      ma_distance_96 при неизменных правилах повысила validation switch rate
+      с 0.0753 до 0.0842 и долю наблюдений в коротких эпизодах с 0.0792 до
+      0.0892; forward-return effect size снизился с 0.00521 до 0.00481, а
+      occupancy drift остался 0.1500. Сопоставимый контроль baseline/h005 на
+      current dataset hash e55c1154... воспроизвёл этот результат относительно
+      h004: switch rate 0.07514→0.08430, short-run share 0.07886→0.08903,
+      forward-return effect 0.00518→0.00477, occupancy TV без изменения
+      0.14965; только volatility effect вырос 0.16517→0.18198.
+  alternative_assignment:
+    status: completed
+    evidence: >
+      KMeans/h002 улучшил persistence, но сохранил collapse (min occupancy
+      0.32%, entropy 0.52481). GMM/h001 на full-covariance trend_features
+      поднял balance до 3.82%/0.87712 и снизил occupancy drift до 0.10456,
+      однако не прошёл min occupancy 5% и ухудшил baseline persistence.
+      GMM/h003 с единственным model change covariance_type=diag подтвердил
+      фактический diagonal fit, но также не прошёл min occupancy (4.45%);
+      entropy 0.87601, switch rate 0.08274 и short-run share 0.09156 не сделали
+      его улучшением относительно h001/baseline. DBSCAN/h001 на тех же
+      trend_features с train-core out-of-sample assignment дал 4 validation
+      labels, но 93.80% оказались в одном режиме, min occupancy 0.0085% и
+      entropy 0.16877; это density-collapse, а не улучшение.
+  temporal_stability:
+    status: completed
+    evidence: >
+      causal_confirmation/h001 против baseline/h003: подтверждение нового
+      raw-режима двумя последовательными причинными назначениями снизило на
+      validation switch rate 0.07514→0.04030 и short-run observation share
+      0.07886→0.03222, увеличив median duration 3→9 свечей. Сохранились четыре
+      режима с min occupancy 10.04%, return/volatility effect size
+      0.00522/0.16274 (100.83%/98.53% parent). Компромисс: occupancy TV вырос
+      0.14965→0.150014 и буквально превысил preregistered cap 0.150 на 0.000014.
+  robustness_check:
+    status: completed
+    evidence: >
+      Создан immutable baseline/h004 как точный scientific control baseline/h003
+      на current merged dataset SHA-256 e55c1154.... --check пройден; train и
+      validation maps удовлетворяют contract. Теперь h004 и
+      causal_confirmation/h002 имеют общий compatibility id d3d881f2fd6e:
+      h002 уменьшает switch rate 0.07514→0.02932 и short-run share
+      0.07886→0.01366, но его occupancy TV 0.150236 превышает cap 0.150,
+      а forward-volatility effect ниже 0.16517→0.15972. Единственная
+      preregistered boundary-проверка causal_confirmation/h003 (train end
+      2023-09-30) сохранила balance и persistence, но усилила оба ограничения:
+      occupancy TV 0.167214 и forward-volatility effect 0.140442.
+  transition_review:
+    status: completed
+    evidence: >
+      Совместимое validation-only сравнение baseline/h004 и
+      causal_confirmation/h002 (compatibility id d3d881f2fd6e) не делает h002
+      current best, но оставляет его условно перспективным ровно для одного
+      заранее обоснованного robustness check без подбора confirmation_bars.
+      Balance сохранён (4 режима, min occupancy 10.08%, entropy 0.94426), а
+      persistence существенно лучше (switch rate 0.02932 против 0.07514,
+      median duration 16 против 3, short-run share 1.37% против 7.89%). Return
+      effect слегка выше (0.00524 против 0.00518), но volatility effect ниже
+      (0.15972 против 0.16517) и train/validation occupancy TV 0.150236
+      формально выше preregistered cap 0.150000. Единственная следующая
+      temporal-проверка должна фиксировать h002 и проверять устойчивость этого
+      guardrail к заранее заданному хронологическому сдвигу split boundary.
+
+current_best:
+  experiment: baseline
+  hypothesis: h008
+  selected_on: validation
+  status: valid_current_dataset_protocol_v4_control
+
+established_findings:
+  - >
+    Ручные правила выделили четыре режима на validation; минимальная occupancy
+    равна 10.04%, поэтому редких вырожденных режимов нет.
+  - >
+    На очищенном baseline/h003 forward-volatility effect size на горизонте 96
+    равен 0.16517, а mean separation между режимами — 0.01663; разделение
+    forward return существенно слабее: effect size 0.00518 и separation 0.00650.
+  - >
+    На baseline/h003 медианная продолжительность равна 3 свечам, switch rate
+    0.07514, а короткие эпизоды содержат 7.89% validation-наблюдений.
+  - >
+    Train/validation occupancy total variation равна 0.14965, поэтому
+    стабильность долей режимов остаётся ограничением baseline.
+  - >
+    Очистка почти не изменила baseline: относительно h001 изменились 199 из
+    209708 общих train labels и 15 из 35136 validation labels; validation switch
+    rate изменился с 0.07525 до 0.07514, return/volatility effect size — с
+    0.00521/0.16507 до 0.00518/0.16517, occupancy drift — с 0.15005 до 0.14965.
+  - >
+    Более сглаженное причинное представление направления через ma_distance_96
+    не исправило фрагментацию ручных режимов: на validation средние
+    продолжительности bullish/bearish снизились с 15.74/13.95 до 13.60/12.73
+    свечи, а forward-return separation по средним снизился с 0.00652 до
+    0.00536. Ограничение нельзя объяснить только выбором return_96.
+  - >
+    Immutable baseline/h005 воспроизвёл representation control h002 на
+    current dataset hash e55c1154... при единственном scientific change
+    direction_feature=ma_distance_96 относительно h004. На validation balance
+    сохранился (4 режима, min occupancy 10.04%, entropy 0.94343), но
+    persistence ухудшилась (switch rate 0.07514→0.08430, short-run share
+    0.07886→0.08903), forward-return effect снизился 0.00518→0.00477, а
+    occupancy TV осталось 0.14965. Volatility effect вырос 0.16517→0.18198,
+    однако не компенсирует провал persistence и return separation.
+  - >
+    Совместное centroid-разбиение способно заметно уменьшить fragmentation и
+    occupancy drift, но standard-scaled Euclidean KMeans на неочищенном train
+    был крайне чувствителен к экстремальным значениям: 97 наблюдений (0.046%)
+    образовали отдельный train-кластер, отсутствующий на validation, а 76.2%
+    validation схлопнулись в один режим.
+  - >
+    В train обнаружено загрязнение исходного временного ряда: две пары свечей
+    с одинаковыми timestamp 2018-07-07 06:00/06:15 содержат одновременно цены
+    около 6.6k и 108k. Validation не содержит дубликатов timestamp и имеет
+    максимум volatility_96 0.0114 против 0.5741 на train.
+  - >
+    После stage clean_raw датасет содержит 295914 строк с уникальными
+    монотонными timestamp; максимальные abs(return_1) и volatility_96 снизились
+    до 0.2040 и 0.0383, а колонка Ignore удалена до merge.
+  - >
+    Двухсвечное причинное подтверждение смены режима существенно уменьшило
+    fragmentation без потери occupancy balance или рыночной различимости:
+    validation switch rate снизился на 46.36%, short-run observation share на
+    59.15%, return effect вырос на 0.83%, volatility effect снизился на 1.47%,
+    а все четыре режима сохранились. Train/validation occupancy TV практически
+    не изменился, но значение 0.150014 формально не прошло cap 0.150.
+  - >
+    После clean_raw KMeans/h002 при неизменном scientific config вернул четыре
+    validation label и восстановил return/volatility effect size до
+    0.01197/0.16809, но практически значимый collapse не исчез: occupancy равны
+    75.57%, 15.90%, 8.21% и 0.32%. Значит, отсутствие четвёртого label в h001
+    было следствием загрязнения, а сильный дисбаланс — свойством centroid
+    geometry на текущем представлении.
+  - >
+    Full-covariance GMM/h001 на восьми causal trend-features уменьшил
+    KMeans-collapse (min occupancy 3.82% против 0.32%, normalized entropy
+    0.87712 против 0.52481) и дал меньший train/validation occupancy TV
+    0.10456, но не достиг 5% minimum occupancy и ухудшил persistence relative
+    to baseline: switch rate 0.08097 и short-run share 0.09384.
+  - >
+    Diagonal GMM/h003 подтвердил, что устранение correlation covariance не
+    исправляет ограничение: min occupancy выросла лишь с 3.82% до 4.45%,
+    entropy немного снизилась с 0.87712 до 0.87601, switch rate вырос до
+    0.08274. Short-run share снизилась до 0.09156, но всё ещё хуже baseline
+    0.07886; occupancy TV практически не изменилась (0.10533).
+  - >
+    DBSCAN/h001 на восьми causal trend_features с train-only StandardScaler,
+    epsilon 0.60 и min_samples 20 использует только train core samples для
+    out-of-sample assignment и сохраняет noise label -1. На validation четыре
+    labels формально присутствуют, но 93.80% попали в один режим, min occupancy
+    равна 0.0085% и entropy 0.16877. Хотя switch rate 0.02100, short-run share
+    2.22% и occupancy TV 0.11250 лучше control, это collapse; forward return
+    effect 0.00515 близок к baseline 0.00518, но volatility effect 0.09385
+    ниже порога 0.13214.
+  - >
+    Causal confirmation/h002 с тремя свечами создан на текущем dataset hash
+    e55c1154..., который отличается от immutable h001 и baseline/h003
+    f185d6ed.... Поэтому его validation-метрики нельзя использовать для
+    вывода об устойчивости h001 до восстановления сопоставимого набора
+    артефактов; test-разделы не читались.
+  - >
+    Новый immutable baseline/h004 точно воспроизводит scientific configuration
+    baseline/h003 на current dataset hash e55c1154... и является сопоставимым
+    control для causal_confirmation/h002. На validation три подтверждающие
+    свечи снижают switch rate 0.07514→0.02932 и short-run share
+    0.07886→0.01366 при четырёх режимах и min occupancy 10.08%, но формально
+    не проходят occupancy-TV cap: 0.150236 против 0.150000; forward-volatility
+    effect также ниже control (0.15972 против 0.16517).
+  - >
+    BIRCH/h001 на восьми causal market_structure_features с train-only
+    StandardScaler, threshold 0.5 и четырьмя global clusters не даёт
+    пригодного balance: 94.50% validation-наблюдений относятся к одному режиму,
+    min occupancy 0.034%, entropy 0.17201. Хотя occupancy TV 0.01855 ниже
+    baseline 0.14965, это стабильный collapse, а forward return/volatility
+    effects 0.00085/0.01987 существенно ниже baseline/h004 0.00518/0.16517.
+  - >
+    Transition review по совместимым baseline/h004 и causal_confirmation/h002:
+    h002 не заменяет current best из-за формального нарушения occupancy-TV cap
+    (0.150236 > 0.150000) и снижения volatility effect (0.15972 < 0.16517),
+    однако сохраняет balance и forward-return effect при очень сильном
+    persistence gain (switch rate 0.02932 против 0.07514; median duration 16
+    против 3). Он остаётся только кандидатом для одного фиксированного
+    boundary-robustness check, не для подбора confirmation length.
+  - >
+    Единственная preregistered split-boundary robustness-проверка
+    causal_confirmation/h003 сохранила четыре validation-режима (min occupancy
+    8.37%, entropy 0.92523), switch rate 0.02966, median duration 17 и short-run
+    share 1.34%, но train/validation occupancy TV вырос до 0.167214, а
+    forward-return/volatility effects снизились до 0.00340/0.14044. Поэтому
+    temporal candidate h002 не переживает boundary check и не становится current best.
+  - >
+    Immutable baseline/h006 повторяет scientific configuration h004 после
+    расширения merged schema flow_features, сохраняя selection из десяти
+    basic_features. На validation четыре режима имеют min occupancy 10.04%,
+    switch rate 0.07514, median duration 3, short-run share 7.89%, forward
+    return/volatility effect 0.00518/0.16517 и train/validation occupancy TV
+    0.14965. Его walk-forward summary состоит из трёх expanding pre-test refits
+    с 96-candle gap; test metrics не читались.
+  - >
+    causal_hmm_confirmation/h001 делает state assignment действительно
+    prefix-only: raw labels — argmax online forward-filter probabilities, без
+    Viterbi или posterior smoothing, а published labels требуют две
+    последовательные raw-свечи. На validation сохранены 4 режима, min
+    occupancy 5.95%, entropy 0.90505, forward return/volatility effects
+    0.00580/0.19496; все три pre-test walk-forward folds complete. Однако
+    относительно hmm/h001 persistence хуже (switch 0.02519→0.03185,
+    median duration 21→15, short-run share 1.02%→2.06%) и occupancy TV выше
+    0.11672→0.11835, поэтому причинная корректность не даёт улучшения метрик.
+  - >
+    state_scorecard/h001 публикует четыре читаемых named states
+    bearish/bullish × calm/turbulent из train-only median/IQR momentum_192 и
+    relative_range; fixed entry/exit z thresholds 0.50/0.25 prefix-invariant
+    and reset per split. Balance сохраняется (min occupancy 8.55%, entropy
+    0.86018) и occupancy TV 0.12835 ниже baseline/h008 0.14965, но persistence
+    хуже baseline (switch 0.13334, median duration 2, short-run share 16.29%)
+    и forward-volatility effect 0.10842 ниже baseline 0.16517.
+
+open_questions:
+  - "Можно ли уменьшить train/validation occupancy drift относительно 0.150?"
+  - >
+    Останется ли h002 с фиксированными confirmation_bars=3 практически у cap
+    occupancy TV при одном заранее зарегистрированном хронологическом сдвиге
+    train/validation boundary, без изменения механизма или длины confirmation?
+  - >
+    Может ли дальнейший causal-only transition layer улучшить online HMM без
+    изменения уже фиксированных representation, HMM parameters или
+    confirmation_bars?
+
+rejected_directions:
+  - >
+    Простая замена return_96 на ma_distance_96 внутри тех же квантильных правил
+    отвергнута как улучшение и воспроизведена на current dataset control h005:
+    persistence и forward-return separation стали хуже, а train/validation
+    occupancy drift не изменился; рост volatility effect сам по себе не меняет
+    этот вывод.
+  - >
+    Standard-scaled Euclidean KMeans на return_96 и volatility_96 отвергнут как
+    текущий кандидат и после очистки: h002 улучшил persistence, occupancy drift
+    и оба forward effect size относительно baseline/h003, но 75.57% validation
+    попали в один режим, а редкий режим получил только 0.32% вместо требуемых 5%.
+  - >
+    Full-covariance Gaussian Mixture на trend_features отвергнут как текущий
+    кандидат: balance и occupancy drift лучше KMeans, return/volatility effect
+    size 0.00593/0.16062 достаточны, но min occupancy 3.82% ниже 5%, а
+    persistence хуже baseline/h003 (switch rate 0.08097, short-run share 0.09384).
+  - >
+    Diagonal-covariance Gaussian Mixture на тех же trend_features отвергнут как
+    улучшение full-GMM: хотя min occupancy выросла до 4.45% и volatility effect
+    до 0.19253, порог 5% не достигнут, entropy снизилась до 0.87601, а switch
+    rate 0.08274 и short-run share 0.09156 остались хуже baseline/h003.
+  - >
+    BIRCH с консервативным threshold 0.5 на market_structure_features отвергнут
+    как текущий кандидат: четыре validation labels формально существуют, но
+    min occupancy 0.034% и entropy 0.17201 означают collapse в режим 94.50%;
+    return/volatility effect size 0.00085/0.01987 также намного ниже
+    baseline/h004, несмотря на switch rate 0.07366 и occupancy TV 0.01855.
+  - >
+    DBSCAN с единственным preset epsilon 0.60/min_samples 20 на trend_features
+    отвергнут как текущий кандидат: локальная density-connectivity даёт
+    validation collapse (93.80%/0.0085% max/min occupancy, entropy 0.16877) и
+    volatility effect 0.09385 ниже 80% baseline/h004, несмотря на низкий
+    switch rate 0.02100 и occupancy TV 0.11250.
+  - >
+    Fixed three-bar causal confirmation отвергнут как current candidate после
+    единственного preregistered boundary check: h003 сохраняет balance и
+    persistence, но occupancy TV 0.167214 сильнее превышает cap 0.150000, а
+    forward-volatility effect 0.140442 ниже h002 0.159718 и control 0.165170.
+  - >
+    HMM/h003 с единственным добавлением шести causal regime_dynamics_features
+    к trend+flow representation не улучшает h001: validation switch rate вырос
+    0.02519→0.03202, train/validation occupancy TV 0.11672→0.14011, а
+    forward return/volatility effects снизились 0.00594/0.20384→0.00509/0.19239.
+    Хотя balance сохраняется (min occupancy 5.54%) и short-run share ниже
+    (0.79%), middle pre-test fold стал ещё менее balanced (2.897% против
+    3.096%) и switch rate вырос во всех трёх folds.
+  - >
+    Создана причинная DVC-группа regime_dynamics_features из шести transition
+    context features: volatility ratio/acceleration, signed-flow change,
+    volume/trade activity ratios и downside semivolatility. Она расширяет
+    merged dataset до 48 колонок, сохраняя 295914 source-index строк. Нулевой
+    Volume в 14 очищенных свечах намеренно даёт 299 внутренних NaN после
+    96-candle warm-up в signed-flow change; значения не заполнялись.
+  - >
+    HMM/h001 с diagonal GaussianHMM, RobustScaler train-only и 13 causal
+    trend+flow features проходит все заранее заданные validation пороги против
+    baseline/h008: 4 режима, min occupancy 5.61%, entropy 0.89991, switch
+    rate 0.02519, short-run share 1.02%, forward return/volatility effect
+    0.00594/0.20384 и occupancy TV 0.11672. Однако expanding fold 2 сохраняет
+    imbalance (min occupancy 3.10%, против 3.52% control); HMM улучшает
+    persistence во всех трёх folds, но ещё не показывает, что transition model
+    устраняет middle-refit balance instability.
+  - >
+    Controlled flow-feature ablation HMM/h002 сохраняет четыре validation
+    режима и немного улучшает persistence relative h001 (switch rate
+    0.02519→0.02365, median duration 21→23, short-run share
+    1.02%→0.85%) и forward-return effect (0.00594→0.00601). Но flow removal
+    снижает forward-volatility effect (0.20384→0.19626), повышает
+    train/validation occupancy TV (0.116720→0.117243), а minimum occupancy
+    второго pre-test refit остаётся ниже 5% и чуть ниже h001 (3.062% против
+    3.096%). Следовательно, нет evidence, что flow features являются причиной
+    middle-refit imbalance; h001 остаётся более стабильным stateful вариантом.
+  - >
+    causal_hmm_confirmation/h001 отвергнут как metric improvement над hmm/h001:
+    обязательный online forward filtering и fixed two-candle gate сохраняют
+    balance (4 regimes, min occupancy 5.95%) и достаточные forward effects
+    (0.00580/0.19496), но switch rate растёт 0.02519→0.03185, short-run share
+    1.02%→2.06%, а train/validation occupancy TV 0.11672→0.11835. Это
+    корректная каузальная реализация, но не evidence для замены parent.
+  - >
+    causal_jump_model/h001 с единственной заранее объявленной switching penalty
+    1.0 в RobustScaler space отвергнут: online greedy centroid assignment
+    сохраняет четыре label, но validation min occupancy 4.48% и entropy 0.75766
+    не проходят balance criteria. Persistence резко хуже даже baseline/h008
+    (switch rate 0.36827, median duration 2, short-run share 57.92%), а
+    forward return/volatility effects 0.00373/0.07901 ниже 80% hmm/h001.
+    Хотя occupancy TV 0.09795 ниже hmm/h001 0.11672, это не компенсирует
+    collapse/separation failure; fixed penalty не подбирался после validation.
+  - >
+    state_scorecard/h001 с заранее фиксированной robust hysteresis 0.50/0.25
+    отвергнут как metric improvement: четыре named economic states и balance
+    сохранены, forward-return effect вырос до 0.00778, но switch rate 0.13334
+    и short-run share 16.29% хуже baseline/h008 0.07514/7.89%, а forward
+    volatility effect 0.10842 ниже baseline 0.16517 и causal_hmm_confirmation
+    h001 0.19496. Все три pre-test folds complete; thresholds не подбирались.
+  - >
+    state_scorecard/h002 с единственным fixed three-candle prefix-only
+    confirmation causal hysteresis state резко устраняет fragmentation h001:
+    validation switch rate 0.13334→0.03401, median duration 2→11, short-run
+    share 16.29%→2.42%. Raw regimes train/validation точно совпадают с h001,
+    а четыре named states сохранены (min occupancy 7.29%, entropy 0.83107).
+    Однако balance и split stability слегка хуже h001 (max occupancy
+    41.78%→43.31%, train/validation occupancy TV 0.12835→0.13326), и
+    forward-volatility effect 0.10842→0.11307 всё ещё ниже baseline/h008
+    0.16517. Confirmation count не подбирался после validation; candidate не
+    заменяет current best.
+  - >
+    Validation-only fixed-strategy audit state_scorecard/h002 показывает
+    практическую полезность bullish gate 1/3 для momentum rules при 5 bps
+    one-way cost: EMA Sharpe 1.6696→1.9670 при drawdown -23.92%→-17.66%, а
+    Donchian total return 3.20%→45.61% и drawdown -42.37%→-21.19%.
+    Но calm gate 0/1 ухудшает Bollinger total return 0.17%→-18.66% и Sharpe
+    0.0053→-0.8917; значит результат strategy-specific, не доказательство
+    общего превосходства режимов и не основание менять current best.
+  - >
+    Fixed validation-only zero-cost Donchian(96) cross-map audit separates the
+    three causal map semantics without changing any map: versus the common
+    baseline return/Sharpe/drawdown 14.11%/0.3868/-39.05%, declared bullish
+    gates yield baseline/h008 {1}: 41.67%/1.6055/-24.91%,
+    causal_hmm_confirmation/h001 {0,2}: 49.63%/1.5855/-26.05%, and
+    state_scorecard/h002 {1,3}: 57.11%/1.8323/-19.09%. This is descriptive
+    validation evidence only, not a new selection or replacement for the
+    already consumed final holdout; gate turnover varies materially
+    (1094/380/152), so the zero-cost result cannot establish tradable superiority.
+
+last_completed:
+  experiment: strategy_evaluation
+  hypothesis: cross_map_validation_donchian96_zero_cost
+  conclusion: all_three_declared_causal_map_gates_improve_fixed_validation_donchian_but_this_is_descriptive_validation_evidence_not_a_new_selection
+
+next_candidate: synthesis
+
+blocker: "The single authorized final holdout has been consumed; it cannot be used for tuning or selecting a new configuration."

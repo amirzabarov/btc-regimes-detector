@@ -1,0 +1,57 @@
+id: h001
+experiment: gmm
+title: "Full-covariance Gaussian Mixture на trend_features"
+
+parent: kmeans/h002
+
+idea: >
+  Проверить probabilistic elliptical assignment вместо centroid geometry: четыре
+  full-covariance Gaussian Mixture компоненты обучаются на полной причинной
+  группе trend_features. StandardScaler fit только на train; вероятность
+  назначенного компонента сохраняется как confidence.
+
+expectation: >
+  По сравнению с kmeans/h002 вероятностные эллиптические компоненты уменьшат
+  practical balance collapse (min occupancy >= 5%, entropy выше 0.52481), при
+  этом сохранят не хуже baseline/h003 persistence, forward effect sizes и
+  train/validation occupancy drift.
+
+success_criteria:
+  - "Validation содержит четыре режима, min occupancy >= 5% и normalized entropy > 0.52481 kmeans/h002."
+  - "Validation switch rate и short-run observation share не выше baseline/h003: 0.07514 и 0.07887."
+  - "Validation forward-return и forward-volatility effect size на горизонте 96 не ниже 80% baseline/h003: return >= 0.00414, volatility >= 0.13214."
+  - "Train/validation occupancy total variation не выше baseline/h003: 0.14965."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - trend_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: standard_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    direction_feature: momentum_192
+    volatility_feature: volatility_192
+    n_components: 4
+    n_init: 10
+    max_iter: 300
+    tol: 0.001
+    reg_covar: 0.000001
+
+seed: 42

@@ -1,0 +1,56 @@
+id: h002
+experiment: baseline
+title: "Направленные режимы по расстоянию до скользящей средней"
+
+parent: baseline/h001
+
+idea: >
+  Проверить чувствительность ручного baseline к представлению тренда: заменить
+  return_96 на причинное ma_distance_96 при неизменной volatility_96 и том же
+  механизме квантильных порогов. Это отделяет влияние более сглаженного
+  24-часового представления направления от влияния самих правил назначения.
+
+expectation: >
+  Более сглаженное расстояние до 96-свечной средней уменьшит переключения и
+  фрагментацию направленных режимов на validation, сохранив четыре занятых
+  режима и не ухудшив экономически значимое разделение будущей доходности и
+  волатильности относительно baseline/h001.
+
+success_criteria:
+  - "Все четыре train-режима присутствуют на validation, каждый с occupancy не менее 5%."
+  - "Validation switch rate не выше 0.0602 (как минимум на 20% ниже 0.0753 у parent)."
+  - "Validation forward-return effect size на горизонте 96 не ниже 0.0052."
+  - "Validation forward-volatility effect size на горизонте 96 не ниже 0.1320 (не менее 80% от parent)."
+  - "Train/validation occupancy total variation не выше 0.1501."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups:
+    - basic_features
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_warmup
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: none
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    volatility_feature: volatility_96
+    direction_feature: ma_distance_96
+    high_volatility_quantile: 0.75
+    bearish_quantile: 0.33
+    bullish_quantile: 0.67
+
+seed: 42

@@ -1,0 +1,127 @@
+vars:
+  - config.yaml
+
+stages:
+  clean_raw:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/datasets/clean_raw.py
+      --input ${data.source_raw_15m}
+      --output ${data.cleaned_15m}
+      --report ${data.raw_cleaning_report_15m}
+      --drop-columns ${columns.raw.ignore}
+      --max-continuity-ratio ${cleaning.duplicate_max_continuity_ratio}
+      --min-anomaly-ratio ${cleaning.duplicate_min_anomaly_ratio}
+    deps:
+      - src/datasets/clean_raw.py
+      - ${data.source_raw_15m}
+    outs:
+      - ${data.cleaned_15m}
+      - ${data.raw_cleaning_report_15m}
+
+  basic_features:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/features/basic_features.py
+      --input ${data.cleaned_15m}
+      --output ${paths.features}/basic_features_15m.parquet
+    deps:
+      - src/features/basic_features.py
+      - ${data.cleaned_15m}
+    outs:
+      - ${paths.features}/basic_features_15m.parquet
+
+  trend_features:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/features/trend_features.py
+      --input ${data.cleaned_15m}
+      --output ${paths.features}/trend_features_15m.parquet
+    deps:
+      - src/features/trend_features.py
+      - ${data.cleaned_15m}
+    outs:
+      - ${paths.features}/trend_features_15m.parquet
+
+  market_structure_features:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/features/market_structure_features.py
+      --input ${data.cleaned_15m}
+      --output ${paths.features}/market_structure_features_15m.parquet
+    deps:
+      - src/features/market_structure_features.py
+      - ${data.cleaned_15m}
+    outs:
+      - ${paths.features}/market_structure_features_15m.parquet
+
+  flow_features:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/features/flow_features.py
+      --input ${data.cleaned_15m}
+      --output ${paths.features}/flow_features_15m.parquet
+    deps:
+      - src/features/flow_features.py
+      - ${data.cleaned_15m}
+    outs:
+      - ${paths.features}/flow_features_15m.parquet
+
+  regime_dynamics_features:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/features/regime_dynamics_features.py
+      --input ${data.cleaned_15m}
+      --output ${paths.features}/regime_dynamics_features_15m.parquet
+    deps:
+      - src/features/regime_dynamics_features.py
+      - ${data.cleaned_15m}
+    outs:
+      - ${paths.features}/regime_dynamics_features_15m.parquet
+
+  validate_feature_indices:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/datasets/validate_indices.py
+      --raw ${data.cleaned_15m}
+      --features
+      ${paths.features}/basic_features_15m.parquet
+      ${paths.features}/trend_features_15m.parquet
+      ${paths.features}/market_structure_features_15m.parquet
+      ${paths.features}/flow_features_15m.parquet
+      ${paths.features}/regime_dynamics_features_15m.parquet
+      --output ${paths.datasets}/.indices_valid_15m
+    deps:
+      - src/datasets/validate_indices.py
+      - ${data.cleaned_15m}
+      - ${paths.features}/basic_features_15m.parquet
+      - ${paths.features}/trend_features_15m.parquet
+      - ${paths.features}/market_structure_features_15m.parquet
+      - ${paths.features}/flow_features_15m.parquet
+      - ${paths.features}/regime_dynamics_features_15m.parquet
+    outs:
+      - ${paths.datasets}/.indices_valid_15m
+
+  merge_dataset:
+    cmd: >-
+      conda run -n btc-regimes-detector python
+      src/datasets/merge.py
+      --inputs
+      ${data.cleaned_15m}
+      ${paths.features}/basic_features_15m.parquet
+      ${paths.features}/trend_features_15m.parquet
+      ${paths.features}/market_structure_features_15m.parquet
+      ${paths.features}/flow_features_15m.parquet
+      ${paths.features}/regime_dynamics_features_15m.parquet
+      --output ${data.dataset_15m}
+    deps:
+      - src/datasets/merge.py
+      - ${data.cleaned_15m}
+      - ${paths.features}/basic_features_15m.parquet
+      - ${paths.features}/trend_features_15m.parquet
+      - ${paths.features}/market_structure_features_15m.parquet
+      - ${paths.features}/flow_features_15m.parquet
+      - ${paths.features}/regime_dynamics_features_15m.parquet
+      - ${paths.datasets}/.indices_valid_15m
+    outs:
+      - ${data.dataset_15m}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Compact research worker result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "cycle_before",
+    "cycle_after",
+    "action_type",
+    "reference",
+    "summary",
+    "evidence",
+    "conclusion",
+    "next_axis",
+    "validation_basis",
+    "test_metrics_read",
+    "blockers"
+  ],
+  "properties": {
+    "status": {"type": "string", "enum": ["completed", "blocked", "failed"]},
+    "cycle_before": {"type": "integer", "minimum": 0},
+    "cycle_after": {"type": "integer", "minimum": 0},
+    "action_type": {"type": "string", "enum": ["hypothesis", "experiment", "foundation", "review", "none"]},
+    "reference": {"type": ["string", "null"]},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 500},
+    "evidence": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {"type": "string", "maxLength": 300}
+    },
+    "conclusion": {"type": "string", "minLength": 1, "maxLength": 500},
+    "next_axis": {"type": ["string", "null"], "maxLength": 80},
+    "validation_basis": {"type": "string", "const": "train_validation_only"},
+    "test_metrics_read": {"type": "boolean", "const": false},
+    "blockers": {"type": "array", "maxItems": 3, "items": {"type": "string", "maxLength": 300}}
+  }
+}

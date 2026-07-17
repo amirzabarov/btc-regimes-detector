@@ -1,0 +1,57 @@
+id: h001
+experiment: causal_hmm_confirmation
+title: "Forward-filtered diagonal Gaussian HMM with two-candle causal confirmation"
+
+parent: hmm/h001
+
+idea: >
+  Replace hmm/h001's sequence-wide Viterbi assignment with an online forward
+  filter on the same train-fitted four-state diagonal Gaussian HMM and the same
+  train-only RobustScaler. Publish a state change only after two consecutive
+  proposed forward-filter labels agree, without changing representation, HMM
+  settings, or split protocol.
+
+expectation: >
+  Forward-only raw states and a fixed two-candle causal gate retain four
+  populated states and improve boundary robustness without using future candles.
+
+success_criteria:
+  - "Raw and confirmed labels are prefix-invariant; learned state records forward-only decoding and confirmation_bars=2."
+  - "Validation has four regimes, min occupancy >= 5%, and normalized entropy >= 0.80."
+  - "Validation switch rate and short-run observation share do not exceed hmm/h001: 0.02519 and 0.01019."
+  - "Forward-return and forward-volatility effect sizes at horizon 96 are at least 80% of hmm/h001: 0.00476 and 0.16307."
+  - "Train/validation occupancy total variation does not exceed hmm/h001: 0.11672."
+  - "All three pre-test walk-forward validation folds report common validation metrics."
+
+dataset: "Data/datasets/dataset_15m.parquet"
+
+features:
+  groups: [trend_features, flow_features]
+  include: []
+  exclude: []
+
+data:
+  invalid_timestamp: drop
+  nan_policy: drop_nonfinite
+
+split:
+  train_end: "2023-12-31 23:59:59"
+  validation_end: "2024-12-31 23:59:59"
+
+preprocessing:
+  scaler: robust_train_only
+
+fit:
+  sample_fraction: 1.0
+
+model:
+  params:
+    direction_feature: momentum_192
+    volatility_feature: volatility_192
+    n_components: 4
+    n_iter: 200
+    tol: 0.001
+    covariance_type: diag
+    confirmation_bars: 2
+
+seed: 42
