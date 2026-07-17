@@ -22,27 +22,70 @@
 
 ## Быстрый старт
 
-Требуется Conda и Python 3.11. Создайте окружение один раз:
+### 1. Setup: клонировать репозиторий, создать окружение и загрузить данные
+
+Требуется Git, Conda и Python 3.11.
 
 ```bash
+git clone git@github.com:amirzabarov/btc-regimes-detector.git
+cd btc-regimes-detector
 conda env create -f environment.yml
 ```
 
-Если окружение уже существует и зависимости менялись:
+Создайте один раз API token в разделе Kaggle Settings → API → Create New Token
+и сохраните скачанный `kaggle.json` в `~/.kaggle/kaggle.json`. Затем скачайте
+обязательный исходный CSV:
 
 ```bash
-conda env update -n btc-regimes-detector -f environment.yml --prune
+mkdir -p Data/Raw
+conda run -n btc-regimes-detector kaggle datasets download \
+  -d novandraanugrah/bitcoin-historical-datasets-2018-2024 \
+  -f btc_15m_data_2018_to_2025.csv \
+  -p Data/Raw --unzip
 ```
 
-Все Python-команды проекта запускаются через это окружение:
+Должен появиться файл `Data/Raw/btc_15m_data_2018_to_2025.csv`.
+
+### 2. Воспроизвести pipeline и контрольный эксперимент
 
 ```bash
-conda run -n btc-regimes-detector python --version
+conda run -n btc-regimes-detector dvc repro
+conda run -n btc-regimes-detector python experiments/run.py \
+  experiments/baseline/hypotheses/h008.yaml --check
+conda run -n btc-regimes-detector python experiments/run.py \
+  experiments/baseline/hypotheses/h008.yaml
 ```
 
-## Данные и pipeline
+`dvc repro` очищает данные, рассчитывает признаки и собирает датасет. Последняя
+команда создаёт воспроизводимый baseline-артефакт с картами train/validation/test
+и общей validation.
 
-Исходные данные и DVC-артефакты могут быть недоступны в свежем клоне. Если в
+### 3. Запустить демо
+
+```bash
+conda run -n btc-regimes-detector python demo/app.py
+```
+
+Откройте [http://127.0.0.1:8000](http://127.0.0.1:8000). В репозитории лежат
+готовые презентационные assets; для их пересборки после изменения экспериментов
+выполните `conda run -n btc-regimes-detector python demo/build_assets.py`.
+
+## Данные и pipeline: детали
+
+Для работы pipeline обязательно нужен исходный CSV со свечами. Он загружается
+из Kaggle прямо в ожидаемую папку. Команда загрузки приведена в первом шаге
+быстрого старта; итоговый путь всегда один:
+
+```text
+Data/Raw/btc_15m_data_2018_to_2025.csv
+```
+
+Источник данных: [Bitcoin Historical Datasets 2018–2024 on Kaggle](https://www.kaggle.com/datasets/novandraanugrah/bitcoin-historical-datasets-2018-2024/data?select=btc_15m_data_2018_to_2025.csv).
+CSV намеренно исключён из Git из-за размера и лицензионного происхождения
+данных. Без него `dvc repro`, пересборка feature-групп и новые эксперименты не
+запустятся.
+
+Производные DVC-артефакты также могут быть недоступны в свежем клоне. Если в
 проекте настроен DVC remote, восстановите их командой:
 
 ```bash
@@ -60,7 +103,7 @@ Pipeline очищает raw-свечи, рассчитывает feature-гру�
 датасет. После изменения `dvc.yaml` или feature-кода проверяйте, что DVC
 успешно пересобрал артефакты; `dvc.lock` не редактируется вручную.
 
-## Эксперименты
+## Эксперименты: детали
 
 Эксперимент — это метод в `experiments/<method>/run.py`, а hypothesis —
 конкретная конфигурация в `experiments/<method>/hypotheses/<id>.yaml`.
@@ -89,7 +132,7 @@ conda run -n btc-regimes-detector python experiments/compare.py
 
 Подробный контракт экспериментов — в [experiments/README.md](experiments/README.md).
 
-## Локальное демо
+## Локальное демо: детали
 
 Демо — отдельный презентационный слой. Оно читает только сохранённые артефакты
 из `Data/experiments/`, не запускает обучение, не меняет DVC и не перезаписывает
@@ -150,4 +193,3 @@ conda run -n btc-regimes-detector python -m unittest demo.tests.test_demo -v
 - Validation, holdout и forward-метрики имеют разные роли: holdout не следует
   использовать для подбора гипотез.
 - Карты режимов не доказывают предсказуемую доходность стратегии.
-

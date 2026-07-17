@@ -24,7 +24,7 @@ Data/Raw/
 Data/experiments/
 Data/orchestration/
 
-# Rebuildable local presentation assets and plotting/JIT caches.
-demo/static/generated/
+# Local plotting/JIT caches. Presentation assets are versioned so the demo
+# opens after a fresh clone without rerunning experiments.
 demo/.mpl-cache/
 demo/.numba-cache/
